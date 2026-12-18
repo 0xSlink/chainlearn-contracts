@@ -1234,13 +1234,11 @@ impl ProgressTracker {
     /// # Panics
     /// * If the learner is not enrolled in the course
     pub fn is_eligible_for_credential(env: Env, learner: Address, course_id: Symbol) -> bool {
-        let progress: ProgressInfo = env
-            .storage()
+        env.storage()
             .persistent()
-            .get(&ProgressTrackerDataKey::Progress(learner, course_id))
-            .expect("not enrolled");
-
-        progress.eligible_for_credential
+            .get::<_, ProgressInfo>(&ProgressTrackerDataKey::Progress(learner, course_id))
+            .map(|progress| progress.eligible_for_credential)
+            .unwrap_or(false)
     }
 
     /// Get course configuration.
