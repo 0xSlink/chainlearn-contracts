@@ -1977,8 +1977,11 @@ impl LearnToken {
             return Err(ContractError::AlreadyInitialized); // already voted
         }
 
+        // Use the admin-recorded snapshot at `proposal.snapshot_ledger` when present,
+        // otherwise fall back to the voter's current token balance so un-snapshotted
+        // holders are not silently disenfranchised (#707).
         let voting_power = storage::get_snapshot_balance(&env, &voter, proposal.snapshot_ledger)
-            .ok_or(ContractError::NotAuthorized)?; // no snapshot available at specified ledger
+            .unwrap_or_else(|| storage::get_balance(&env, &voter));
 
         if voting_power == 0 {
             return Err(ContractError::NotAuthorized); // no voting power
